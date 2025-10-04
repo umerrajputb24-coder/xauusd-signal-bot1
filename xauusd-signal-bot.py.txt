@@ -1,0 +1,40 @@
+# xauusd_signal_bot.py
+import requests, time, datetime
+
+# === Replace these with your info ===
+TOKEN = 8263884022:AAEvTB30CBmf6ZYN-wDiUJnqf6WTwT6uIPY
+CHAT_ID = 6868165754
+
+# === Telegram message function ===
+def send_telegram(msg):
+    url = f"https://api.telegram.org/bot{TOKEN}/sendMessage"
+    requests.post(url, data={"chat_id": CHAT_ID, "text": msg})
+
+# === Get XAUUSD live price (via Binance API) ===
+def get_xauusd_price():
+    url = "https://api.binance.com/api/v3/ticker/price?symbol=XAUUSDT"
+    return float(requests.get(url).json()["price"])
+
+# === Simple analysis logic ===
+def analyze(price):
+    if price < 2370:
+        return f"📉 SELL XAUUSD @ {price}\nTP: {price-8}\nSL: {price+5}\nReason: Bearish structure"
+    elif price > 2380:
+        return f"📈 BUY XAUUSD @ {price}\nTP: {price+8}\nSL: {price-5}\nReason: Bullish structure"
+    else:
+        return None
+
+# === Main Loop ===
+def main():
+    last_signal = None
+    while True:
+        price = get_xauusd_price()
+        signal = analyze(price)
+        if signal and signal != last_signal:
+            send_telegram(f"📊 XAUUSD SIGNAL UPDATE\n{signal}\nTime: {datetime.datetime.utcnow()} UTC")
+            last_signal = signal
+        time.sleep(300)  # run every 5 minutes
+
+if __name__ == "__main__":
+    send_telegram("🤖 XAUUSD Signal Bot Started Successfully ✅")
+    main()
